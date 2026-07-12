@@ -1,21 +1,240 @@
 :root {
+  color: #fff;
+  background: #000;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --control-size: 50px;
+  --control-gap: 11px;
+  --safe-top: max(16px, env(safe-area-inset-top));
+  --safe-side: max(16px, env(safe-area-inset-left));
 }
 
 * {
   box-sizing: border-box;
 }
 
-body {
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
   margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  background: #000;
 }
 
-.mobile-prototype {
-  width: min(100vw, 390px);
-  height: min(100dvh, 844px);
-  margin-inline: auto;
-  overflow: hidden;
+button {
+  font: inherit;
+}
+
+.app-shell {
   position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 320px;
+  overflow: hidden;
+  background: #000;
+  isolation: isolate;
+}
+
+.scene-mount,
+.balloon-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.balloon-canvas {
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+  outline: none;
+}
+
+.controls {
+  position: absolute;
+  z-index: 4;
+  top: var(--safe-top);
+  display: flex;
+  gap: var(--control-gap);
+  pointer-events: none;
+}
+
+.controls--materials {
+  left: var(--safe-side);
+}
+
+.controls--actions {
+  right: max(16px, env(safe-area-inset-right));
+}
+
+.material-swatch,
+.action-button {
+  position: relative;
+  width: var(--control-size);
+  height: var(--control-size);
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.76),
+    inset 0 -7px 14px rgba(0, 0, 0, 0.36);
+  transition: transform 180ms cubic-bezier(0.2, 1.5, 0.5, 1), border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.material-swatch:hover,
+.action-button:hover {
+  transform: translateY(-3px) scale(1.08) rotate(-2deg);
+  border-color: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.56),
+    0 0 0 3px rgba(255, 255, 255, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -7px 14px rgba(0, 0, 0, 0.32);
+}
+
+.material-swatch:active,
+.action-button:active {
+  transform: translateY(1px) scale(0.91);
+}
+
+.material-swatch:focus-visible,
+.action-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+.material-swatch[aria-pressed="true"] {
+  transform: translateY(-2px) scale(1.06);
+  border-color: #fff;
+  box-shadow:
+    0 0 0 3px #000,
+    0 0 0 5px rgba(255, 255, 255, 0.92),
+    0 10px 30px rgba(0, 0, 0, 0.54),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -7px 14px rgba(0, 0, 0, 0.32);
+}
+
+.material-swatch--gold {
+  background: radial-gradient(circle at 31% 24%, #fff8bc 0 7%, #ffd95d 18%, #c98a10 58%, #6f3e00 100%);
+}
+
+.material-swatch--silver {
+  background: radial-gradient(circle at 31% 24%, #fff 0 8%, #dce8f3 23%, #8798aa 63%, #3e4855 100%);
+}
+
+.material-swatch--rainbow {
+  background:
+    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.94) 0 7%, transparent 18%),
+    conic-gradient(from 210deg, #1de8ff, #6366ff, #ff43ec, #ff386d, #ffd83f, #35efbd, #1de8ff);
+}
+
+.swatch-glint {
+  position: absolute;
+  inset: 7px 10px auto 10px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
+  filter: blur(1px);
+  transform: rotate(-12deg);
+}
+
+.material-swatch svg {
+  position: relative;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+
+.action-button {
+  background: rgba(14, 14, 17, 0.66);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+
+.action-button svg {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.56));
+}
+
+.action-button.is-spinning svg {
+  animation: spin-clear 580ms cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+
+.action-button.is-saved {
+  color: #8dffd7;
+  border-color: rgba(141, 255, 215, 0.86);
+  animation: saved-bounce 560ms cubic-bezier(0.2, 1.7, 0.3, 1);
+}
+
+.capture-flash {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.capture-flash.is-visible {
+  animation: camera-flash 400ms ease-out;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes spin-clear {
+  0% { transform: rotate(0) scale(1); }
+  50% { transform: rotate(-220deg) scale(1.2); }
+  100% { transform: rotate(-360deg) scale(1); }
+}
+
+@keyframes saved-bounce {
+  0% { transform: scale(0.86); }
+  55% { transform: scale(1.18) rotate(4deg); }
+  100% { transform: scale(1); }
+}
+
+@keyframes camera-flash {
+  0% { opacity: 0; }
+  12% { opacity: 0.24; }
+  100% { opacity: 0; }
+}
+
+@media (max-width: 620px) {
+  :root {
+    --control-size: 46px;
+    --control-gap: 8px;
+    --safe-top: max(12px, env(safe-area-inset-top));
+    --safe-side: max(12px, env(safe-area-inset-left));
+  }
+
+  .controls--actions {
+    right: max(12px, env(safe-area-inset-right));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
 }
